@@ -1124,6 +1124,9 @@ void MyNetwork::begin() {
   if (!improv) {
     BOOTLOG("improv.begin");
     improv = new ImprovWiFi(&Serial);
+    // The library leaves these two uninitialized and calls them unless they are null
+    improv->onImprovError(nullptr);
+    improv->onImprovConnected(nullptr);
     #if defined(CONFIG_IDF_TARGET_ESP32S3)
       ImprovTypes::ChipFamily chip = ImprovTypes::ChipFamily::CF_ESP32_S3;
     #else
