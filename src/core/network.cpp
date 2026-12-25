@@ -823,6 +823,7 @@ bool MyNetwork::wifiBegin(bool silent) {
         delay(WIFI_SETTLE_MS);
         if (!silent) BOOTLOG("Scan retry at the default dwell...");
       }
+      WiFi.disconnect();   // the core keeps retrying a lost AP by itself, and the driver refuses to scan while it is connecting
       n = WiFi.scanNetworks(false, false, false, pass == 0 ? WIFI_SCAN_DWELL_MS : 300);
       if (!silent) BOOTLOG("Scan complete: %d networks found", n);
     }
@@ -1103,6 +1104,7 @@ void wifiReconnectionTask(void * pvParameters) {
     } else {
       FUNCTIONLOG("Network", "WiFi.reconnect: no known networks available, retrying in %u s", (unsigned)waitS);
     }
+    WiFi.reconnect();   // let the core keep trying the last AP during the wait, in case it comes back unchanged
     for (uint16_t i = 0; i < waitS; i++) {
       if (!network.beginReconnect || network.status == SOFT_AP) {
         wifiReconnTaskHandle = NULL;
