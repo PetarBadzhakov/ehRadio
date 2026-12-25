@@ -1227,6 +1227,10 @@ void MyNetwork::setWifiParams() {
     weatherBuf = (char *) malloc(sizeof(char) * WEATHER_STRING_L);
     memset(weatherBuf, 0, WEATHER_STRING_L);
   #endif
+  // The core's first lookup with an IP clears the DNS cache without the lwIP lock and crashes if SNTP's own lookup is open.
+  // So do one now, before SNTP starts
+  IPAddress ip;
+  WiFi.hostByName("localhost", ip);
   if (strlen(config.store.sntp1)>0 && strlen(config.store.sntp2)>0) {
     configTzTime(config.store.tzposix, config.store.sntp1, config.store.sntp2);
   } else if (strlen(config.store.sntp1)>0) {
