@@ -1192,12 +1192,12 @@ static bool onImprovCustomConnect(const char* ssid, const char* password) {
   unsigned long start = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - start < 10000) {
     delay(500);
-    network.loopImprov();
   }
 
   if (WiFi.status() != WL_CONNECTED) {
     // Revert to AP if we were in AP mode, or just return false to signal error to browser
     // This will notify the user in the browser that connection failed
+    WiFi.disconnect();  // stop trying, or the next attempt is refused
     return false;
   }
 
